@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Mass Unban Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+        
+        .container {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 48px 40px;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+        }
+        
+        h1 {
+            color: #ffffff;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: -0.2px;
+        }
+        
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 32px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .warning strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .warning ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .warning li {
+            font-size: 13px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 4px;
+        }
+        
+        .warning li:before {
+            content: "• ";
+            color: rgba(255, 193, 7, 0.8);
+            margin-right: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 28px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: -0.2px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .info {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            letter-spacing: -0.2px;
+        }
+        
+        .btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .log-container {
+            margin-top: 32px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 12px;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .log-container.active {
+            display: block;
+        }
+        
+        .log-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .log-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        .log-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        
+        .log-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .log-line {
+            margin-bottom: 6px;
+            padding: 2px 0;
+            line-height: 1.5;
+        }
+        
+        .log-success {
+            color: #30d158;
+        }
+        
+        .log-error {
+            color: #ff453a;
+        }
+        
+        .log-info {
+            color: #64d2ff;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 6px;
+            font-weight: 400;
+            letter-spacing: -0.1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Discord Mass Unban</h1>
+        <p class="subtitle">Массовая разблокировка пользователей</p>
+        
+        <div class="warning">
+            <strong>Важно</strong>
+            <ul style="margin-left: 20px; margin-top: 8px;">
+                <li>Вставьте ваш Discord токен (не пароль!)</li>
+                <li>Убедитесь, что у вас есть права администратора на сервере</li>
+                <li>Процесс может занять несколько минут для 300+ пользователей</li>
+            </ul>
+        </div>
+        
+        <div class="form-group">
+            <label for="guildId">Discord Server ID (Guild ID):</label>
+            <input type="text" id="guildId" placeholder="Ваш ID сервера" value="">
+            <div class="info">
+                ID вашего Discord сервера. Можно найти в URL: discord.com/channels/[SERVER_ID]/...
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="token">Discord Token:</label>
+            <input type="text" id="token" placeholder="Ваш Discord токен авторизации">
+            <div class="info">
+                Как получить токен: Откройте DevTools (F12) → Network → Найдите любой запрос к discord.com → Скопируйте значение заголовка "Authorization"
+            </div>
+        </div>
+        
+        <button class="btn" id="startBtn" onclick="startUnban()">Начать разбан всех пользователей</button>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-box">
+                <div class="stat-value" id="total">0</div>
+                <div class="stat-label">Всего</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="success">0</div>
+                <div class="stat-label">Успешно</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="failed">0</div>
+                <div class="stat-label">Ошибок</div>
+            </div>
+        </div>
+        
+        <div class="log-container" id="logContainer">
+            <div id="logContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const logContent = document.getElementById('logContent');
+            
+            logContainer.classList.add('active');
+            
+            const logLine = document.createElement('div');
+            logLine.className = `log-line log-${type}`;
+            logLine.textContent = message;
+            logContent.appendChild(logLine);
+            
+            logContainer.scrollTop = logContainer.scrollHeight;
+            console.log(message);
+        }
+        
+        function updateStats(total, success, failed) {
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('total').textContent = total;
+            document.getElementById('success').textContent = success;
+            document.getElementById('failed').textContent = failed;
+        }
+        
+        // Функция для получения заголовков Discord API для GET запросов
+        function getDiscordHeaders(token, guildId) {
+            return {
+                'Authorization': token,
+                'Content-Type': 'application/json',
+                'Accept': '*/*',
+                'Accept-Language': 'ru,en;q=0.9',
+                'Origin': 'https://discord.com',
+                'Referer': `https://discord.com/channels/${guildId}`,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+                'X-Debug-Options': 'bugReporterEnabled',
+                'X-Discord-Locale': 'ru',
+                'X-Discord-Timezone': 'Europe/Moscow',
+                'X-Super-Properties': 'eyJvcyI6IldpbmRvd3MiLCJicm93c2VyIjoiQ2hyb21lIiwiZGV2aWNlIjoiIiwic3lzdGVtX2xvY2FsZSI6InJ1IiwiaGFzX2NsaWVudF9tb2RzIjpmYWxzZSwiYnJvd3Nlcl91c2VyX2FnZW50IjoiTW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzE0MC4wLjAuMCBTYWZhcmkvNTM3LjM2IiwiYnJvd3Nlcl92ZXJzaW9uIjoiMTQwLjAuMC4wIiwib3NfdmVyc2lvbiI6IjEwIiwicmVmZXJyZXIiOiJodHRwczovL3d3dy55YW5kZXgucnUvY2xjay9qc3JlZGlyP2Zyb209eWFuZGV4LnJ1O3N1Z2dlc3Q7YnJvd3NlciZ0ZXh0PSIsInJlZmVycmluZ19kb21haW4iOiJ3d3cueWFuZGV4LnJ1IiwicmVmZXJyZXJfY3VycmVudCI6Imh0dHBzOi8vd3d3LnlhbmRleC5ydS9jbGNrL2pzcmVkaXI/ZnJvbT15YW5kZXgucnU7c3VnZ2VzdDticm93c2VyJnRleHQ9IiwicmVmZXJyaW5nX2RvbWFpbl9jdXJyZW50Ijoid3d3LnlhbmRleC5ydSIsInJlbGVhc2VfY2hhbm5lbCI6InN0YWJsZSIsImNsaWVudF9idWlsZF9udW1iZXIiOjQ3NjE3OSwiY2xpZW50X2V2ZW50X3NvdXJjZSI6bnVsbCwiY2xpZW50X2xhdW5jaF9pZCI6Ijg0MTg3OTQyLTI3MTItNGYyZS1hMzdkLTZjOWUwMGRmYjZhYiIsImxhdW5jaF9zaWduYXR1cmUiOiI3OTJlODRhZS02MmE2LTQ3YWQtOTkwOC00N2E1NWU1NGExYTUiLCJjbGllbnRfaGVhcnRiZWF0X3Nlc3Npb25faWQiOiIyMGU0NmJlYi1iZDQ2LTQ5ZTItYTVkNy1mMDYyODM5NWY5ODYiLCJjbGllbnRfYXBwX3N0YXRlIjoiZm9jdXNlZCJ9'
+            };
+        }
+        
+        // Функция для получения заголовков Discord API для DELETE запросов (без Content-Type)
+        function getDiscordDeleteHeaders(token, guildId) {
+            return {
+                'Authorization': token,
+                'Accept': '*/*',
+                'Accept-Language': 'ru,en;q=0.9',
+                'Origin': 'https://discord.com',
+                'Referer': `https://discord.com/channels/${guildId}`,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+                'X-Debug-Options': 'bugReporterEnabled',
+                'X-Discord-Locale': 'ru',
+                'X-Discord-Timezone': 'Europe/Moscow',
+                'X-Super-Properties': 'eyJvcyI6IldpbmRvd3MiLCJicm93c2VyIjoiQ2hyb21lIiwiZGV2aWNlIjoiIiwic3lzdGVtX2xvY2FsZSI6InJ1IiwiaGFzX2NsaWVudF9tb2RzIjpmYWxzZSwiYnJvd3Nlcl91c2VyX2FnZW50IjoiTW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzE0MC4wLjAuMCBTYWZhcmkvNTM3LjM2IiwiYnJvd3Nlcl92ZXJzaW9uIjoiMTQwLjAuMC4wIiwib3NfdmVyc2lvbiI6IjEwIiwicmVmZXJyZXIiOiJodHRwczovL3d3dy55YW5kZXgucnUvY2xjay9qc3JlZGlyP2Zyb209eWFuZGV4LnJ1O3N1Z2dlc3Q7YnJvd3NlciZ0ZXh0PSIsInJlZmVycmluZ19kb21haW4iOiJ3d3cueWFuZGV4LnJ1IiwicmVmZXJyZXJfY3VycmVudCI6Imh0dHBzOi8vd3d3LnlhbmRleC5ydS9jbGNrL2pzcmVkaXI/ZnJvbT15YW5kZXgucnU7c3VnZ2VzdDticm93c2VyJnRleHQ9IiwicmVmZXJyaW5nX2RvbWFpbl9jdXJyZW50Ijoid3d3LnlhbmRleC5ydSIsInJlbGVhc2VfY2hhbm5lbCI6InN0YWJsZSIsImNsaWVudF9idWlsZF9udW1iZXIiOjQ3NjE3OSwiY2xpZW50X2V2ZW50X3NvdXJjZSI6bnVsbCwiY2xpZW50X2xhdW5jaF9pZCI6Ijg0MTg3OTQyLTI3MTItNGYyZS1hMzdkLTZjOWUwMGRmYjZhYiIsImxhdW5jaF9zaWduYXR1cmUiOiI3OTJlODRhZS02MmE2LTQ3YWQtOTkwOC00N2E1NWU1NGExYTUiLCJjbGllbnRfaGVhcnRiZWF0X3Nlc3Npb25faWQiOiIyMGU0NmJlYi1iZDQ2LTQ5ZTItYTVkNy1mMDYyODM5NWY5ODYiLCJjbGllbnRfYXBwX3N0YXRlIjoiZm9jdXNlZCJ9'
+            };
+        }
+        
+        async function getAllBannedUsers(token, guildId) {
+            const bannedUsers = [];
+            let lastUserId = null;
+            
+            while (true) {
+                let url = `https://discord.com/api/v9/guilds/${guildId}/bans?limit=1000`;
+                if (lastUserId) {
+                    url += `&after=${lastUserId}`;
+                }
+                
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: getDiscordHeaders(token, guildId)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Ошибка получения списка: ${response.status} ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.length === 0) {
+                        break;
+                    }
+                    
+                    bannedUsers.push(...data);
+                    lastUserId = data[data.length - 1].user.id;
+                    
+                    log(`Получено ${bannedUsers.length} забаненных пользователей...`, 'info');
+                    
+                    if (data.length < 1000) {
+                        break;
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                } catch (error) {
+                    log(`Ошибка при получении списка: ${error.message}`, 'error');
+                    break;
+                }
+            }
+            
+            return bannedUsers;
+        }
+        
+        async function unbanUser(userId, token, guildId, retryCount = 0) {
+            try {
+                const response = await fetch(
+                    `https://discord.com/api/v9/guilds/${guildId}/bans/${userId}`,
+                    {
+                        method: 'DELETE',
+                        headers: getDiscordDeleteHeaders(token, guildId)
+                    }
+                );
+                
+                // 204 No Content означает успешный разбан
+                if (response.ok || response.status === 204) {
+                    return { success: true, userId };
+                } else if (response.status === 429) {
+                    // Rate limit - получаем время ожидания
+                    const rateLimitData = await response.json().catch(() => ({}));
+                    const retryAfter = (rateLimitData.retry_after || 1) * 1000; // конвертируем в миллисекунды
+                    
+                    log(`⏳ Rate limit! Ожидание ${(retryAfter/1000).toFixed(1)} секунд...`, 'info');
+                    await new Promise(resolve => setTimeout(resolve, retryAfter));
+                    
+                    // Повторная попытка (максимум 3 раза)
+                    if (retryCount < 3) {
+                        return await unbanUser(userId, token, guildId, retryCount + 1);
+                    } else {
+                        return { success: false, userId, error: 'Rate limit: слишком много попыток' };
+                    }
+                } else {
+                    const errorText = await response.text();
+                    return { 
+                        success: false, 
+                        userId, 
+                        error: `${response.status} ${response.statusText}` 
+                    };
+                }
+            } catch (error) {
+                return { success: false, userId, error: error.message };
+            }
+        }
+        
+        async function startUnban() {
+            const token = document.getElementById('token').value.trim();
+            const guildId = document.getElementById('guildId').value.trim();
+            
+            if (!guildId) {
+                alert('Пожалуйста, введите Discord Server ID!');
+                return;
+            }
+            
+            if (!token) {
+                alert('Пожалуйста, введите Discord токен!');
+                return;
+            }
+            
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.textContent = 'Обработка...';
+            
+            document.getElementById('logContent').innerHTML = '';
+            log('=== НАЧАЛО ПРОЦЕССА РАЗБАНА ===', 'info');
+            log('Получаю список забаненных пользователей...', 'info');
+            
+            try {
+                const bannedUsers = await getAllBannedUsers(token, guildId);
+                
+                if (bannedUsers.length === 0) {
+                    log('Нет забаненных пользователей для разбана.', 'info');
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Начать разбан всех пользователей';
+                    return;
+                }
+                
+                log(`\nНайдено ${bannedUsers.length} забаненных пользователей.`, 'info');
+                log('Начинаю процесс разбана...\n', 'info');
+                
+                let successCount = 0;
+                let failCount = 0;
+                
+                for (let i = 0; i < bannedUsers.length; i++) {
+                    const user = bannedUsers[i];
+                    const username = user.user.username || user.user.id;
+                    
+                    log(`[${i + 1}/${bannedUsers.length}] Разбаниваю ${username}...`, 'info');
+                    
+                    const result = await unbanUser(user.user.id, token, guildId);
+                    
+                    if (result.success) {
+                        successCount++;
+                        log(`✓ Успешно разбанен: ${username}`, 'success');
+                    } else {
+                        failCount++;
+                        log(`✗ Ошибка при разбане ${username}: ${result.error}`, 'error');
+                    }
+                    
+                    updateStats(bannedUsers.length, successCount, failCount);
+                    
+                    // Задержка между запросами (увеличена для избежания rate limit)
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+                
+                log('\n=== ПРОЦЕСС ЗАВЕРШЕН ===', 'info');
+                log(`Всего пользователей: ${bannedUsers.length}`, 'info');
+                log(`Успешно разбанено: ${successCount}`, 'success');
+                log(`Ошибок: ${failCount}`, failCount > 0 ? 'error' : 'info');
+                
+            } catch (error) {
+                log(`Критическая ошибка: ${error.message}`, 'error');
+            } finally {
+                startBtn.disabled = false;
+                startBtn.textContent = 'Начать разбан всех пользователей';
+            }
+        }
+    </script>
+</body>
+</html>
+
